@@ -1,6 +1,6 @@
 # 📲 WinDrop
 
-![Python](https://img.shields.io/badge/Python-3.9%2B-3776AB?style=flat-square&logo=python&logoColor=white) ![Windows](https://img.shields.io/badge/Windows-10%20%2F%2011-0078D4?style=flat-square&logo=windows&logoColor=white) ![iPhone](https://img.shields.io/badge/iPhone-Safari-000000?style=flat-square&logo=apple&logoColor=white) ![No app](https://img.shields.io/badge/iPhone%20app-not%20needed-22C55E?style=flat-square) [![Tests](https://img.shields.io/github/actions/workflow/status/Ren0X1/WinDrop/tests.yml?branch=main&style=flat-square&label=tests&logo=githubactions&logoColor=white)](https://github.com/Ren0X1/WinDrop/actions/workflows/tests.yml) [![Release](https://img.shields.io/github/v/release/Ren0X1/WinDrop?style=flat-square&logo=github)](https://github.com/Ren0X1/WinDrop/releases/latest)
+![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white) ![Windows](https://img.shields.io/badge/Windows-10%20%2F%2011-0078D4?style=flat-square&logo=windows&logoColor=white) ![iPhone](https://img.shields.io/badge/iPhone-Safari-000000?style=flat-square&logo=apple&logoColor=white) ![No app](https://img.shields.io/badge/iPhone%20app-not%20needed-22C55E?style=flat-square) [![Tests](https://img.shields.io/github/actions/workflow/status/Ren0X1/WinDrop/tests.yml?branch=main&style=flat-square&label=tests&logo=githubactions&logoColor=white)](https://github.com/Ren0X1/WinDrop/actions/workflows/tests.yml) [![Release](https://img.shields.io/github/v/release/Ren0X1/WinDrop?style=flat-square&logo=github)](https://github.com/Ren0X1/WinDrop/releases/latest)
 
 > **AirDrop doesn't talk to Windows.** WinDrop does. Double-click, scan a QR code with the iPhone camera, pick your photos. They're on the PC. 📸
 
@@ -79,7 +79,7 @@ Running from source: `pip install -r requirements.txt` then `python windrop.py`.
 
 - 🪟 Windows 10 / 11 (the `.exe` needs nothing else)
 - 📱 Any iPhone or iPad with Safari, on the same Wi-Fi as the PC. Android works too 😉
-- 🐍 Only to run from source: Python 3.9+ and [`qrcode`](https://pypi.org/project/qrcode/)
+- 🐍 Only to run from source: Python 3.10+ and [`qrcode`](https://pypi.org/project/qrcode/)
 
 ---
 
