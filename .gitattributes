@@ -1,0 +1,10 @@
+# Normalize text files
+*.md   text eol=lf
+*.py   text eol=lf
+*.yml  text eol=lf
+*.txt  text eol=lf
+
+# Binary
+*.png  binary
+*.ico  binary
+*.exe  binary

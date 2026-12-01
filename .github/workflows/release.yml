@@ -1,0 +1,87 @@
+name: 📦 Build release EXE
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version tag to publish (e.g. v1.0.0)'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Test, build and publish
+    runs-on: windows-latest
+
+    steps:
+      - name: 📥 Checkout
+        uses: actions/checkout@v4
+
+      - name: 🐍 Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: 📦 Install dependencies
+        run: python -m pip install -r requirements.txt pyinstaller
+
+      - name: 🧪 Run tests
+        run: python -m unittest discover -s tests -v
+
+      - name: 🏷️ Resolve version
+        id: ver
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "value=${{ inputs.version }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "value=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: 🔨 Build WinDrop.exe
+        shell: bash
+        run: |
+          python -m PyInstaller --onefile --name WinDrop \
+            --icon "$(pwd)/assets/icon.ico" \
+            --exclude-module PIL --exclude-module tkinter \
+            --distpath dist --workpath build --specpath build \
+            --noconfirm windrop.py
+          ./dist/WinDrop.exe --version
+          echo "### 📦 EXE built" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Version: \`${{ steps.ver.outputs.value }}\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Size: $(du -h dist/WinDrop.exe | cut -f1)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: 📝 Build release notes
+        shell: bash
+        run: |
+          VERSION="${{ steps.ver.outputs.value }}"
+          {
+            echo "## 📲 WinDrop — ${VERSION}"
+            echo ""
+            echo "1. Download **WinDrop.exe** below and double-click it."
+            echo "2. If Windows asks, click **Allow access** (private networks)."
+            echo "3. Scan the QR code with the **iPhone camera**, tap the link, **Choose files**. Done."
+            echo ""
+            echo "Files land in \`Pictures\WinDrop\`."
+            echo ""
+            echo "### 📜 Changelog"
+            echo ""
+            awk '/^## /{n++} n==1' CHANGELOG.md 2>/dev/null || echo "_See CHANGELOG.md_"
+          } > RELEASE_NOTES.md
+
+      - name: 🚀 Publish release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION="${{ steps.ver.outputs.value }}"
+          gh release create "${VERSION}" dist/WinDrop.exe \
+            --title "📲 ${VERSION}" \
+            --notes-file RELEASE_NOTES.md \
+            || gh release upload "${VERSION}" dist/WinDrop.exe --clobber
