@@ -1,4 +1,5 @@
 import http.client
+import json
 import os
 import shutil
 import sys
@@ -95,7 +96,23 @@ class ServerTest(unittest.TestCase):
 
     def test_received_list(self):
         self.put("listed.png", b"x")
-        self.assertIn(b"listed.png", self.req("GET", "/api/files")[1])
+        data = json.loads(self.req("GET", "/api/files")[1])
+        self.assertIn("listed.png", [f["n"] for f in data["files"]])
+        self.assertEqual(data["active"], 0)
+
+    def test_vendor_files_served(self):
+        status, body = self.req("GET", "/vendor/anime.min.js")
+        self.assertEqual(status, 200)
+        self.assertIn(b"anime", body[:200])
+        status, body = self.req("GET", "/vendor/geist.woff2")
+        self.assertEqual(status, 200)
+        self.assertEqual(body[:4], b"wOF2")
+        self.assertEqual(self.req("GET", "/vendor/../windrop.py")[0], 404)
+
+    def test_pages_have_no_emoji(self):
+        for path in ("/", "/pc"):
+            body = self.req("GET", path)[1].decode("utf-8")
+            self.assertFalse([c for c in body if ord(c) >= 0x1F000], path)
 
 
 if __name__ == "__main__":

@@ -6,7 +6,9 @@
 
 No app on the iPhone, no cables, no iCloud, no accounts, no cloud. Everything goes straight over your own Wi-Fi at full speed, and it's simple enough for the whole family. 👨‍👩‍👧‍👦
 
-<p align="center"><img src="assets/screenshot.png" alt="WinDrop on the PC" width="720"></p>
+<p align="center"><img src="assets/screenshot.png" alt="WinDrop on the PC and on the iPhone" width="820"></p>
+
+> 🎬 **See it in action:** download **`WinDrop-Demo.html`** from the [latest release](https://github.com/Ren0X1/WinDrop/releases/latest) and open it in any browser. It plays the whole flow, PC and iPhone side by side, and works offline.
 
 ---
 
@@ -35,6 +37,7 @@ Close the black window to turn WinDrop off. 🔌
 | 🕒 **Keeps the date** | Files keep their original date, so they sort properly |
 | 🧷 **Never overwrites** | Same name twice? You get `IMG_0001 (1).JPG` |
 | 🖥️ **Live list on the PC** | See what arrived, with an **Open folder** button |
+| 🎨 **Clean interface** | Light and dark following the device, line icons, progress ring per transfer, smooth animations. Works with no internet |
 | 🔐 **Private** | Each session gets a random key inside the QR link. Other people on the network can't send you files without it |
 
 ---
@@ -69,6 +72,7 @@ Running from source: `pip install -r requirements.txt` then `python windrop.py`.
 | 🔑 **Makes a one-time key** | Random per session, embedded in the QR link |
 | 📷 **Shows a QR code** | In the browser on the PC and in the console |
 | 📲 **iPhone opens Safari** | A single big button; the file picker is iOS's own |
+| 🎞️ **Animates locally** | anime.js and the Geist font are bundled in the `.exe` and served by WinDrop itself, so nothing loads from the internet |
 | 📦 **Streams the files** | Written to disk in 1 MB chunks as `.part`, renamed when complete, so a cut connection never leaves half files |
 
 > 📸 **HEIC or JPG?** When picking from **Photo Library**, iOS usually converts photos to JPG for compatibility. To keep the originals (HEIC/ProRAW), share them to **Files** first and pick them with **Choose File**.
@@ -90,6 +94,10 @@ Running from source: `pip install -r requirements.txt` then `python windrop.py`.
 | `windrop.py` | The whole app: web server, iPhone page and PC page |
 | `assets/icon.ico`, `assets/icon.png` | App icon |
 | `assets/screenshot.png` | Screenshot for this README |
+| `vendor/anime.min.js` | [anime.js](https://animejs.com) 3.2.2 (MIT), bundled for the animations |
+| `vendor/geist.woff2` | [Geist](https://vercel.com/font) font (OFL), bundled for the interface |
+| `demo/index.html` | Animated product demo, PC and iPhone side by side |
+| `tools/build_demo.py` | Builds the single-file `WinDrop-Demo.html` (font and anime.js embedded) |
 | `tools/make_icon.py` | Regenerates the icon with Pillow |
 | `tests/` | Unit and HTTP upload tests |
 | `requirements.txt` | Dependencies to run from source |
@@ -104,4 +112,4 @@ Running from source: `pip install -r requirements.txt` then `python windrop.py`.
 
 ---
 
-> 🛠️ **WinDrop v1.0** by [Ren0X1](https://github.com/Ren0X1) · free to use.
+> 🛠️ **WinDrop v1.1** by [Ren0X1](https://github.com/Ren0X1) · free to use.

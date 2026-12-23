@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WinDrop</title>
+<meta name="description" content="Send photos, videos and files from your iPhone to your Windows PC over Wi-Fi. No app, no cable, no cloud.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%231f56f5%22/%3E%3Cpath d=%22M16 6c3.6 4.6 7 8.5 7 12.3a7 7 0 0 1-14 0C9 14.5 12.4 10.6 16 6z%22 fill=%22white%22/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:Geist;src:url(../vendor/geist.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f4f6,#0a0c0f);--sf:light-dark(#ffffff,#14171c);--sf2:light-dark(#f7f8fa,#1a1e24);
+--ink:light-dark(#0d1117,#eef1f5);--mut:light-dark(#5b6472,#8d95a3);--line:light-dark(#e1e4e9,#262b33);
+--ac:light-dark(#1f56f5,#5b85ff);--acs:light-dark(#e8eeff,#16213f);--frame:light-dark(#d5d8dd,#2a2f37)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Geist,-apple-system,"Segoe UI Variable","Segoe UI",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.band{padding-block:clamp(40px,6vw,96px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.mono{font-family:ui-monospace,"SF Mono","Cascadia Mono",Consolas,monospace}
+h1{font-size:clamp(36px,5vw,60px);line-height:1.03;letter-spacing:-.03em;margin:0 0 18px;font-weight:700;max-width:16ch}
+h2{font-size:clamp(28px,3.4vw,42px);line-height:1.08;letter-spacing:-.02em;margin:0 0 12px}
+h3{font-size:18px;margin:0 0 6px}
+p{margin:0}.lede{color:var(--mut);font-size:clamp(17px,1.6vw,20px);max-width:52ch}
+.btn{font:inherit;font-weight:600;font-size:16px;min-height:48px;padding:0 22px;border-radius:12px;border:1px solid var(--line);background:var(--sf);color:var(--ink);
+cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:10px;text-decoration:none}
+.btn svg{width:18px;height:18px}
+.btn.pri{background:var(--ac);border-color:var(--ac);color:#fff}
+.btn:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;text-decoration:none}
+.logo svg{width:30px;height:30px;flex:none}
+
+/* nav */
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);
+padding:12px max(5vw,16px)}
+nav .wrap{display:flex;align-items:center;gap:24px}
+nav .links{display:flex;gap:22px;margin-left:auto;font-size:15px;color:var(--mut)}
+nav .links a{text-decoration:none}nav .links a:hover{color:var(--ink)}
+nav .btn{min-height:40px;font-size:15px;padding:0 16px}
+@media(max-width:640px){nav .links{display:none}nav .btn{margin-left:auto}}
+
+/* hero */
+.hero{display:grid;gap:44px}
+.intro{text-align:center;display:flex;flex-direction:column;align-items:center}
+.intro h1{max-width:18ch}.intro .cta{justify-content:center}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+.small{font-size:14px;color:var(--mut);margin-top:14px}
+
+/* stage */
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:32px;align-items:center}
+@media(max-width:900px){.stage{grid-template-columns:minmax(0,1fr)}.phone{justify-self:center}}
+.win{background:var(--sf);border:1px solid var(--frame);border-radius:14px;overflow:hidden;box-shadow:0 30px 70px -36px rgba(10,20,40,.45)}
+.bar{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--sf2)}
+.dots{display:flex;gap:6px}.dots i{width:10px;height:10px;border-radius:50%;background:var(--frame)}
+.url{flex:1;text-align:center;font-size:13px;color:var(--mut);background:var(--bg);border-radius:6px;padding:4px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc{display:grid;grid-template-columns:minmax(0,290px) minmax(0,1fr);min-height:430px}
+@media(max-width:640px){.pc{grid-template-columns:minmax(0,1fr)}}
+.pane{padding:24px}.pane+.pane{border-left:1px solid var(--line)}
+@media(max-width:640px){.pane+.pane{border-left:0;border-top:1px solid var(--line)}}
+.status{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--mut);margin:18px 0 16px}
+.status b{width:8px;height:8px;border-radius:50%;background:var(--ac);display:inline-block}
+.qrbox{position:relative;width:100%;max-width:220px;aspect-ratio:1;margin:0 auto 16px;padding:15px;background:#fff;border-radius:12px}
+.qrbox svg{width:100%;height:100%;display:block}
+.corner{position:absolute;width:24px;height:24px;border:3px solid var(--ac)}
+.c1{top:-6px;left:-6px;border-right:0;border-bottom:0;border-radius:8px 0 0 0}.c2{top:-6px;right:-6px;border-left:0;border-bottom:0;border-radius:0 8px 0 0}
+.c3{bottom:-6px;left:-6px;border-right:0;border-top:0;border-radius:0 0 0 8px}.c4{bottom:-6px;right:-6px;border-left:0;border-top:0;border-radius:0 0 8px 0}
+.hint{font-size:14px;color:var(--mut);text-align:center}.hint strong{color:var(--ink)}
+.addr{display:block;text-align:center;font-size:12.5px;color:var(--ac);margin-top:8px}
+.rh{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.rh b{font-size:19px}.count{font-size:13px;color:var(--mut)}
+.path{font-size:12.5px;color:var(--mut);margin:4px 0 12px}
+.sbtn{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:14px;border:1px solid var(--line);border-radius:10px;padding:7px 13px}
+.sbtn svg{width:16px;height:16px}
+ul{list-style:none;margin:0;padding:0}
+.rows li{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.ico{width:36px;height:36px;border-radius:8px;background:var(--acs);color:var(--ac);display:grid;place-items:center;flex:none}
+.ico svg{width:18px;height:18px}
+.nm{font-weight:500;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.meta{font-size:13px;color:var(--mut);white-space:nowrap}
+.empty{color:var(--mut);font-size:14px;padding:30px 12px;text-align:center;border:1px dashed var(--line);border-radius:10px;margin-top:12px}
+
+/* phone */
+.phone{width:290px;max-width:100%;aspect-ratio:290/600;border-radius:46px;background:var(--frame);padding:10px;box-shadow:0 34px 70px -34px rgba(10,20,40,.55)}
+.scr{position:relative;height:100%;border-radius:37px;background:var(--sf);overflow:hidden}
+.isl{position:absolute;z-index:3;top:10px;left:50%;transform:translateX(-50%);width:88px;height:25px;border-radius:14px;background:#000}
+.sb{position:absolute;z-index:3;top:13px;left:24px;right:24px;display:flex;justify-content:space-between;font-size:13px;font-weight:600}
+.scene{position:absolute;inset:0;padding:46px 18px 20px;display:flex;flex-direction:column;opacity:0;visibility:hidden}
+.scene.on{opacity:1;visibility:visible}
+/* camera scene */
+#sc0{background:#000;color:#fff;padding:0}
+#sc0 .sb{color:#fff}
+.vf{position:absolute;inset:0;background:radial-gradient(120% 80% at 50% 40%,#3a3f47,#101215 70%)}
+.vq{position:absolute;left:50%;top:44%;width:150px;height:150px;transform:translate(-50%,-50%) rotate(-6deg);background:#fff;padding:10px;border-radius:6px;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+.vq svg{width:100%;height:100%;display:block}
+.vfr{position:absolute;left:50%;top:44%;width:180px;height:180px;transform:translate(-50%,-50%);border:2px solid #ffd60a;border-radius:12px;opacity:0}
+.banner{position:absolute;left:12px;right:12px;top:52px;background:rgba(245,245,247,.94);color:#111;border-radius:16px;padding:10px 12px;display:flex;gap:10px;align-items:center;font-size:13px;opacity:0}
+.banner b{display:block;font-size:13px}
+.banner i{width:30px;height:30px;border-radius:7px;background:var(--ac);flex:none;display:grid;place-items:center}
+.banner i svg{width:18px;height:18px}
+.shutter{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);width:58px;height:58px;border-radius:50%;border:4px solid #fff}
+.camlbl{position:absolute;bottom:92px;width:100%;text-align:center;font-size:12px;letter-spacing:.02em;color:#ffd60a;font-weight:600}
+.safari{font-size:12px;color:var(--mut);text-align:center;background:var(--sf2);border-radius:10px;padding:6px;margin-bottom:18px}
+.ph-h{font-size:23px;font-weight:700;line-height:1.1;margin:16px 0 4px;letter-spacing:-.01em}
+.ph-s{font-size:14px;color:var(--mut);margin-bottom:20px}
+.pick{width:100%;min-height:120px;border-radius:18px;border:1.5px dashed var(--ac);background:var(--acs);color:var(--ac);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-weight:600;font-size:17px}
+.pick svg{width:30px;height:30px}
+.tap{position:absolute;width:44px;height:44px;border-radius:50%;background:rgba(127,127,127,.35);left:50%;top:62%;transform:translate(-50%,-50%) scale(.4);opacity:0;pointer-events:none}
+.ring{display:flex;align-items:center;gap:14px;margin:12px 0 10px}
+.ring svg{width:62px;height:62px;flex:none}
+.ring .t{font-weight:600;font-size:16px}.ring .s{font-size:13px;color:var(--mut)}
+.prow li{display:grid;grid-template-columns:32px minmax(0,1fr);gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.prow .ico{width:32px;height:32px}.prow .ico svg{width:16px;height:16px}
+.l1{display:flex;justify-content:space-between;gap:8px;font-size:13.5px}
+.l1 span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+.l1 span:last-child{color:var(--mut);font-size:12.5px;white-space:nowrap}
+.track{height:4px;border-radius:4px;background:var(--line);margin-top:6px;overflow:hidden}
+.track i{display:block;height:100%;width:0;background:var(--ac);border-radius:4px}
+.fin{margin-top:auto;display:flex;flex-direction:column;gap:10px;opacity:0}
+.fin p{text-align:center;font-weight:600;font-size:15px}
+.fin span{background:var(--ac);color:#fff;border-radius:12px;min-height:44px;display:grid;place-items:center;font-weight:600}
+
+/* steps under the stage */
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:28px;align-items:start}
+@media(max-width:640px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.step{border-top:3px solid var(--line);padding-top:12px;color:var(--mut);transition:color .3s,border-color .3s}
+.step b{display:block;color:inherit;font-size:15px}
+.step span{font-size:14px}
+.step.on{border-color:var(--ac);color:var(--ink)}
+.under{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:18px}
+.under p{font-size:13px;color:var(--mut)}
+.under .btn{min-height:40px;font-size:14px}
+
+/* how / features */
+.alt{background:var(--sf);border-block:1px solid var(--line)}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;margin-top:36px;counter-reset:s}
+@media(max-width:760px){.how{grid-template-columns:minmax(0,1fr)}}
+.how div{position:relative;padding-left:58px}
+.how div::before{counter-increment:s;content:counter(s);position:absolute;left:0;top:-4px;width:42px;height:42px;border-radius:12px;background:var(--acs);color:var(--ac);display:grid;place-items:center;font-weight:700;font-size:18px}
+.how p,.feat p{color:var(--mut);font-size:15.5px}
+.feats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:36px 40px;margin-top:36px}
+.feat .ico{margin-bottom:14px;width:42px;height:42px;border-radius:11px}.feat .ico svg{width:21px;height:21px}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;margin-top:8px}
+@media(max-width:760px){.nums{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.num .v{font-size:clamp(40px,5vw,60px);font-weight:700;line-height:1;letter-spacing:-.03em}
+.num .v small{font-size:.45em;color:var(--ac);margin-left:4px;letter-spacing:0}
+.num .k{color:var(--mut);font-size:15px;margin-top:8px}
+.final{text-align:center;display:flex;flex-direction:column;align-items:center}
+.final .cta{justify-content:center}
+footer{padding:28px max(5vw,16px);border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+
+<nav><div class="wrap">
+  <a class="logo" href="#top"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--ac)"/><path d="M16 6c3.6 4.6 7 8.5 7 12.3a7 7 0 0 1-14 0C9 14.5 12.4 10.6 16 6z" fill="#fff"/><path d="M16 13v8m-3.2-3.2L16 21l3.2-3.2" stroke="var(--ac)" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>WinDrop</a>
+  <div class="links"><a href="#how">How it works</a><a href="#features">Features</a><a href="https://github.com/Ren0X1/WinDrop">GitHub</a></div>
+  <a class="btn pri" href="https://github.com/Ren0X1/WinDrop/releases/latest">Download</a>
+</div></nav>
+
+<section class="band" id="top" style="padding-top:clamp(32px,4vw,64px)">
+<div class="wrap hero">
+  <div class="intro">
+    <h1>Your iPhone's photos on your PC in seconds.</h1>
+    <p class="lede">No app, no cable, no cloud. Open WinDrop on Windows, scan the code with the iPhone camera and pick what you want to send.</p>
+    <div class="cta">
+      <a class="btn pri" href="https://github.com/Ren0X1/WinDrop/releases/latest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12m-5-5 5 5 5-5"/><path d="M4 20h16"/></svg>Download for Windows</a>
+      <a class="btn" href="https://github.com/Ren0X1/WinDrop">View on GitHub</a>
+    </div>
+    <p class="small">Free and open source. Windows 10 and 11. One 9 MB file, nothing to install.</p>
+  </div>
+
+  <div>
+    <div class="stage">
+      <div class="win" aria-label="WinDrop on the PC">
+        <div class="bar"><div class="dots"><i></i><i></i><i></i></div><div class="url mono">localhost:8080/pc</div></div>
+        <div class="pc">
+          <div class="pane">
+            <div class="logo" style="font-size:17px"><svg viewBox="0 0 32 32" aria-hidden="true" style="width:28px;height:28px"><rect width="32" height="32" rx="8" fill="var(--ac)"/><path d="M16 6c3.6 4.6 7 8.5 7 12.3a7 7 0 0 1-14 0C9 14.5 12.4 10.6 16 6z" fill="#fff"/><path d="M16 13v8m-3.2-3.2L16 21l3.2-3.2" stroke="var(--ac)" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>WinDrop</div>
+            <div class="status"><b></b><span id="st">Ready on Wi-Fi</span></div>
+            <div class="qrbox"><svg class="qr" viewBox="0 0 25 25" shape-rendering="crispEdges" aria-label="QR code"></svg><i class="corner c1"></i><i class="corner c2"></i><i class="corner c3"></i><i class="corner c4"></i></div>
+            <p class="hint">Open the <strong>Camera</strong> on the iPhone and point it at the code.</p>
+            <span class="addr mono">http://192.168.1.24:8080</span>
+          </div>
+          <div class="pane">
+            <div class="rh"><b>Received</b><span class="count" id="cnt">0 files</span></div>
+            <div class="path mono">Pictures\WinDrop</div>
+            <span class="sbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Open folder</span>
+            <div class="empty" id="empty">Files you send from the iPhone appear here.</div>
+            <ul class="rows" id="pcl"></ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="phone" aria-label="WinDrop on the iPhone">
+        <div class="scr">
+          <div class="isl"></div>
+          <div class="scene on" id="sc0">
+            <div class="vf"></div>
+            <div class="sb"><span>9:41</span><span>5G</span></div>
+            <div class="vq"><svg class="qr" viewBox="0 0 25 25" shape-rendering="crispEdges"></svg></div>
+            <div class="vfr" id="vfr"></div>
+            <div class="banner" id="ban"><i><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="m15 9-2 4-4 2 2-4z"/></svg></i><div><b>Open "192.168.1.24" in Safari</b>Website QR code</div></div>
+            <div class="camlbl">PHOTO</div>
+            <div class="shutter"></div>
+          </div>
+          <div class="scene" id="sc1">
+            <div class="sb"><span>9:41</span><span>5G</span></div>
+            <div class="safari">192.168.1.24</div>
+            <div class="logo" style="font-size:16px"><svg viewBox="0 0 32 32" aria-hidden="true" style="width:26px;height:26px"><rect width="32" height="32" rx="8" fill="var(--ac)"/><path d="M16 6c3.6 4.6 7 8.5 7 12.3a7 7 0 0 1-14 0C9 14.5 12.4 10.6 16 6z" fill="#fff"/><path d="M16 13v8m-3.2-3.2L16 21l3.2-3.2" stroke="var(--ac)" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>WinDrop</div>
+            <div class="ph-h">Send to this PC</div>
+            <div class="ph-s">Photos, videos or any file. They go straight over your Wi-Fi.</div>
+            <div class="pick" id="pick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m-5 5 5-5 5 5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>Choose files</div>
+            <div class="tap" id="tap"></div>
+          </div>
+          <div class="scene" id="sc2">
+            <div class="sb"><span>9:41</span><span>5G</span></div>
+            <div class="safari">192.168.1.24</div>
+            <div class="ring">
+              <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27" fill="none" stroke="var(--line)" stroke-width="5"/><circle id="arc" cx="32" cy="32" r="27" fill="none" stroke="var(--ac)" stroke-width="5" stroke-linecap="round" stroke-dasharray="169.65" stroke-dashoffset="169.65" transform="rotate(-90 32 32)"/><path id="chk" d="M22 33l7 7 14-15" fill="none" stroke="var(--ac)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="32" stroke-dashoffset="32"/></svg>
+              <div><div class="t" id="pt">Sending 1 of 4</div><div class="s" id="ps">0 %</div></div>
+            </div>
+            <ul class="prow" id="phl"></ul>
+            <div class="fin" id="fin"><p>All 4 files are on the PC</p><span>Send more</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="steps" id="steps">
+      <div class="step"><b>Scan</b><span>Camera opens the link</span></div>
+      <div class="step"><b>Choose</b><span>Photos, videos, files</span></div>
+      <div class="step"><b>Send</b><span>Three at a time</span></div>
+      <div class="step"><b>Done</b><span>Already on the PC</span></div>
+    </div>
+    <div class="under"><p>Animated demo with sample files.</p><button class="btn" id="replay">Replay</button></div>
+  </div>
+</div>
+</section>
+
+<section class="band alt" id="how">
+<div class="wrap">
+  <h2>Three steps, no setup</h2>
+  <p class="lede">If you can take a photo, you can use WinDrop. That's the whole point.</p>
+  <div class="how">
+    <div><h3>Open WinDrop on the PC</h3><p>Double-click the .exe. A page with a QR code opens. The first time, allow it through the Windows firewall.</p></div>
+    <div><h3>Scan with the iPhone</h3><p>Point the Camera at the code and tap the link. Safari opens WinDrop, no App Store involved.</p></div>
+    <div><h3>Choose and send</h3><p>Pick photos, videos or any file. They land in Pictures\WinDrop and show up on the PC as they arrive.</p></div>
+  </div>
+</div>
+</section>
+
+<section class="band" id="features">
+<div class="wrap">
+  <h2>Everything AirDrop would do, on Windows</h2>
+  <div class="feats" id="feats"></div>
+</div>
+</section>
+
+<section class="band alt">
+<div class="wrap">
+  <div class="nums">
+    <div class="num"><div class="v">0</div><div class="k">apps to install on the iPhone</div></div>
+    <div class="num"><div class="v">3</div><div class="k">files uploading at the same time</div></div>
+    <div class="num"><div class="v">9<small>MB</small></div><div class="k">one portable .exe, nothing else</div></div>
+    <div class="num"><div class="v">100<small>%</small></div><div class="k">local: your files never touch the internet</div></div>
+  </div>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap final">
+  <h2>Stop emailing photos to yourself.</h2>
+  <p class="lede">Free, open source and small enough to keep on a USB stick.</p>
+  <div class="cta">
+    <a class="btn pri" href="https://github.com/Ren0X1/WinDrop/releases/latest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12m-5-5 5 5 5-5"/><path d="M4 20h16"/></svg>Download for Windows</a>
+    <a class="btn" href="https://github.com/Ren0X1/WinDrop">Source code</a>
+  </div>
+</div>
+</section>
+
+<footer><div class="wrap"><span>WinDrop by Ren0X1</span><span>Windows 10 and 11 · iPhone and iPad with Safari · Android works too</span></div></footer>
+
+<script src="../vendor/anime.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const I={
+ img:'<path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="m4 16 4.5-4.5 4 4 2.5-2.5L20 18"/><circle cx="15.5" cy="8.5" r="1.5"/>',
+ vid:'<rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/>',
+ doc:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
+ qr:'<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2"/>',
+ bolt:'<path d="M13 3 5 14h6l-1 7 8-11h-6z"/>',
+ clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+ copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
+ lock:'<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',
+ wifi:'<path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.8 16a5 5 0 0 1 6.4 0"/><circle cx="12" cy="19.5" r="1" fill="currentColor"/>'
+};
+const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${I[k]}</svg>`;
+
+const feats=[
+ ['qr','No app on the iPhone','The Camera reads the code and Safari does the rest. Works on any iPhone or iPad, and on Android too.'],
+ ['bolt','Full Wi-Fi speed','Files go straight from the phone to the PC over your own network, three at a time, with a live progress bar for each.'],
+ ['clock','Keeps the original date','Photos keep the date they were taken, so they sort properly in Windows and in any photo app.'],
+ ['copy','Never overwrites','Two files with the same name? You get IMG_0001 (1).JPG. Half-sent files are never left behind.'],
+ ['lock','Private by design','Each session gets a random key inside the QR code. Nobody else on the network can send you files without scanning it.'],
+ ['wifi','Nothing leaves your home','No accounts, no cloud, no tracking. WinDrop only runs while its window is open.']
+];
+$('feats').innerHTML=feats.map(f=>`<div class="feat"><div class="ico">${svg(f[0])}</div><h3>${f[1]}</h3><p>${f[2]}</p></div>`).join('');
+
+/* sample QR pattern */
+let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+let q='';for(let y=0;y<25;y++)for(let x=0;x<25;x++){const f=(x<8&&y<8)||(x>16&&y<8)||(x<8&&y>16);if(!f&&rnd()>.52)q+=`<rect x="${x}" y="${y}" width="1" height="1"/>`;}
+const fd=(x,y)=>`<rect x="${x}" y="${y}" width="7" height="7"/><rect x="${x+1}" y="${y+1}" width="5" height="5" fill="#fff"/><rect x="${x+2}" y="${y+2}" width="3" height="3"/>`;
+document.querySelectorAll('svg.qr').forEach(s=>{s.setAttribute('fill','#0d1117');s.innerHTML=q+fd(0,0)+fd(18,0)+fd(0,18);});
+
+const files=[['IMG_4821.HEIC','3.2 MB','img',1600],['IMG_4822.MOV','48.6 MB','vid',3400],['IMG_4830.JPG','2.9 MB','img',1500],['Boarding pass.pdf','0.4 MB','doc',800]];
+const C=169.65;
+const has=!!window.anime;
+const A=p=>has?anime(p).finished:Promise.resolve();
+let run=0;
+const wait=(ms,id)=>new Promise((res,rej)=>setTimeout(()=>id===run?res():rej('stop'),ms));
+const scene=n=>[0,1,2].forEach(i=>$('sc'+i).classList.toggle('on',i===n));
+const step=n=>[...$('steps').children].forEach((s,i)=>s.classList.toggle('on',i===n));
+let pulse=has?anime({targets:'.corner',scale:[1,1.12],opacity:[1,.55],duration:1100,direction:'alternate',loop:true,easing:'easeInOutSine'}):null;
+
+function reset(){
+  scene(0);step(0);
+  $('pcl').innerHTML='';$('empty').style.display='';$('cnt').textContent='0 files';$('st').textContent='Ready on Wi-Fi';
+  $('phl').innerHTML=files.map((f,i)=>`<li><span class="ico">${svg(f[2])}</span><div><div class="l1"><span>${f[0]}</span><span>${f[1]}</span></div><div class="track"><i id="b${i}"></i></div></div></li>`).join('');
+  $('arc').style.strokeDashoffset=C;$('arc').style.opacity=1;$('chk').style.strokeDashoffset=32;$('fin').style.opacity=0;
+  $('pt').textContent='Sending 1 of 4';$('ps').textContent='0 %';
+  for(const id of ['vfr','ban','tap'])$(id).style.opacity=0;
+}
+
+function arrive(i){
+  const f=files[i];$('empty').style.display='none';
+  const li=document.createElement('li');
+  li.innerHTML=`<span class="ico">${svg(f[2])}</span><div><div class="nm">${f[0]}</div><div class="meta">${f[1]}</div></div><span class="meta">Just now</span>`;
+  $('pcl').prepend(li);
+  const n=$('pcl').children.length;$('cnt').textContent=n+(n>1?' files':' file');
+  A({targets:li,translateY:[-14,0],opacity:[0,1],duration:450,easing:'easeOutCubic'});
+}
+
+async function play(){
+  const id=++run;reset();
+  try{
+    await wait(700,id);
+    await A({targets:'#vfr',opacity:[0,1],scale:[1.25,1],duration:500,easing:'easeOutCubic'});
+    await wait(250,id);
+    await A({targets:'#ban',opacity:[0,1],translateY:[-16,0],duration:420,easing:'easeOutCubic'});
+    await wait(900,id);
+    scene(1);step(1);
+    await A({targets:'#sc1',opacity:[0,1],duration:350,easing:'linear'});
+    await wait(700,id);
+    A({targets:'#tap',opacity:[0,.9,0],scale:[.4,1.6],duration:600,easing:'easeOutQuad'});
+    await A({targets:'#pick',scale:[1,.95,1],duration:380,easing:'easeInOutQuad'});
+    await wait(350,id);
+    scene(2);step(2);$('st').textContent='Receiving from iPhone';
+    await A({targets:'#phl li',opacity:[0,1],translateY:[8,0],delay:has?anime.stagger(60):0,duration:320,easing:'easeOutCubic'});
+    /* three lanes */
+    const lanes=[0,0,0],start=[];
+    files.forEach((f,i)=>{const l=lanes.indexOf(Math.min(...lanes));start[i]=lanes[l];lanes[l]+=f[3]+150;});
+    const total=Math.max(...lanes);let done=0;
+    const jobs=files.map((f,i)=>wait(start[i],id).then(()=>A({targets:'#b'+i,width:['0%','100%'],duration:f[3],easing:'easeInOutQuad'})).then(()=>{if(id!==run)return;arrive(i);done++;$('pt').textContent=`Sending ${Math.min(done+1,4)} of 4`;}));
+    const ring={p:0};
+    const r=A({targets:ring,p:100,duration:total,easing:'easeInOutQuad',update:()=>{if(id!==run)return;$('arc').style.strokeDashoffset=C*(1-ring.p/100);$('ps').textContent=Math.round(ring.p)+' %';}});
+    await Promise.all([...jobs,r]);if(id!==run)return;
+    step(3);$('st').textContent='Ready on Wi-Fi';$('pt').textContent='Done';$('ps').textContent='4 files, 55.1 MB';
+    await A({targets:'#arc',opacity:[1,.25],duration:250,easing:'linear'});
+    await A({targets:'#chk',strokeDashoffset:[32,0],duration:450,easing:'easeOutQuad'});
+    await A({targets:'#fin',opacity:[0,1],translateY:[6,0],duration:400,easing:'easeOutCubic'});
+    await wait(5000,id);
+    play();
+  }catch(e){}
+}
+$('replay').onclick=play;
+if(has)play();else{reset();}
+}
+</script>
+</body>
+</html>

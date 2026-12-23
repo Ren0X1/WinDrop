@@ -8,3 +8,6 @@
 *.png  binary
 *.ico  binary
 *.exe  binary
+*.woff2 binary
+*.js    text eol=lf
+*.html  text eol=lf

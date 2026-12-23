@@ -49,10 +49,12 @@ jobs:
         run: |
           python -m PyInstaller --onefile --name WinDrop \
             --icon "$(pwd)/assets/icon.ico" \
+            --add-data "$(pwd)/vendor;vendor" \
             --exclude-module PIL --exclude-module tkinter \
             --distpath dist --workpath build --specpath build \
             --noconfirm windrop.py
           ./dist/WinDrop.exe --version
+          python tools/build_demo.py dist/WinDrop-Demo.html
           echo "### 📦 EXE built" >> "$GITHUB_STEP_SUMMARY"
           echo "- Version: \`${{ steps.ver.outputs.value }}\`" >> "$GITHUB_STEP_SUMMARY"
           echo "- Size: $(du -h dist/WinDrop.exe | cut -f1)" >> "$GITHUB_STEP_SUMMARY"
@@ -70,6 +72,8 @@ jobs:
             echo ""
             echo "Files land in \`Pictures\WinDrop\`."
             echo ""
+            echo "🎬 **WinDrop-Demo.html** is an animated demo of the PC and iPhone screens. Open it in any browser."
+            echo ""
             echo "### 📜 Changelog"
             echo ""
             awk '/^## /{n++} n==1' CHANGELOG.md 2>/dev/null || echo "_See CHANGELOG.md_"
@@ -81,7 +85,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           VERSION="${{ steps.ver.outputs.value }}"
-          gh release create "${VERSION}" dist/WinDrop.exe \
+          gh release create "${VERSION}" dist/WinDrop.exe dist/WinDrop-Demo.html \
             --title "📲 ${VERSION}" \
             --notes-file RELEASE_NOTES.md \
-            || gh release upload "${VERSION}" dist/WinDrop.exe --clobber
+            || gh release upload "${VERSION}" dist/WinDrop.exe dist/WinDrop-Demo.html --clobber
