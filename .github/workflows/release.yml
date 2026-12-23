@@ -48,8 +48,8 @@ jobs:
         shell: bash
         run: |
           python -m PyInstaller --onefile --name WinDrop \
-            --icon "$(pwd)/assets/icon.ico" \
-            --add-data "$(pwd)/vendor;vendor" \
+            --icon "$(pwd -W)/assets/icon.ico" \
+            --add-data "$(pwd -W)/vendor;vendor" \
             --exclude-module PIL --exclude-module tkinter \
             --distpath dist --workpath build --specpath build \
             --noconfirm windrop.py
